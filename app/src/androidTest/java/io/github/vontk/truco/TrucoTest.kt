@@ -1,5 +1,6 @@
 package io.github.vontk.truco
 
+import android.view.WindowManager
 import androidx.compose.ui.test.*
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -34,6 +35,13 @@ class TrucoTest {
         rule.waitUntil(10_000) {
             rule.onAllNodesWithContentDescription("$label: $score puntos").fetchSemanticsNodes().size == 2
         }
+    }
+    @Test fun keepsScreenOnAfterRecreation() {
+        val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        val scenario = rule.activityRule.scenario
+        scenario.onActivity { assertEquals(flag, it.window.attributes.flags and flag) }
+        scenario.recreate()
+        scenario.onActivity { assertEquals(flag, it.window.attributes.flags and flag) }
     }
     @Test fun tapsLimitsAndPhases() {
         zone(Team.US, 0, false).performClick()
